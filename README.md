@@ -36,6 +36,14 @@ Choose **Wrap around** and run `255 + 1`. Switch processors using the chip selec
 
 Open **Inspect** on RV32I to find that ninth bit. Then switch **ASM** to **BASIC** or **Python** and open **Inspect → Machine instructions**. A single memory addition becomes two instructions on RV32I: a load and an add.
 
+## 👾 Draw a picture in RAM
+
+Open **Pixel studio** below the console. Try a heart, a smile or a rocket, or draw your own with a mouse, touch or the arrow keys and Space. Each row becomes a number. **Load drawing** turns the picture into code in the selected language.
+
+Press **Step** twice. The first instruction loads a number, and the second writes it to `RAM[224]`. Watch the top row appear on the CRT. **Undo** removes it. **Run** paints the whole picture.
+
+Try **Pixel heart** in the lesson menu. Can you explain why the last row prints `24`? [See the finished picture](artifacts/verification/05-pixel-heart-desktop.png).
+
 ## 💡 Make a light show
 
 Click the LEDs to open **Binary lab**. Set the switches to `10000001`, add a frame, then try `01000010`, `00100100` and `00011000`. Choose **Load loop**, select **2 Hz** and press **Run**. The two lights move toward the middle. **Pause** freezes the pattern.
@@ -58,6 +66,7 @@ GitHub Pages serves `docs/` on `main`. The site uses relative URLs and deferred 
 | `teaching.js` | Descriptions and predictions derived from the live registers and RAM. |
 | `lab.js` | The editor, board, lesson sheet and single execution timer. |
 | `tools.js` | Chip and lesson pickers, memory, inspector, guide, history and binary experiments. |
+| `studio.js` | Drawing tools, pattern presets and keyboard, pointer and touch input for Pixel studio. |
 
 ### Add a chip
 
@@ -67,10 +76,12 @@ Register the model in `Lab.chips`, including instruction size, register labels, 
 
 ### Add a language
 
-Register a parser and four example sources in `Lab.languages`. A parser returns `{ op, n, line }` operations, using R8 operation numbers, zero-based source lines and instruction indices for branch targets. `lower` computes byte addresses after instruction expansion. Provide a frame-loop template in `Lab.lights`, document the grammar and add cases to the [chip/language tests](tests/checks.cjs).
+Register a parser and four example sources in `Lab.languages`. A parser returns `{ op, n, line }` operations, using R8 operation numbers, zero-based source lines and instruction indices for branch targets. `lower` computes byte addresses after instruction expansion. Provide a frame-loop template in `Lab.lights` and a drawing template in `Pixels.source` for the fifth example. Document the grammar and add cases to the [chip/language tests](tests/checks.cjs).
 
 ### Model limits
 
 The BASIC and Python teaching subsets support the integer, RAM, print and loop forms shown in the guide. They compile to the selected machine and use its integer width.
 
 R8 has a wrapping 8-bit program counter. The RV32I teaching core implements `ADDI`, `LW`, `SW`, `ADD`, `SUB`, `JAL`, `BNE`, `ECALL` and `EBREAK` in 256 bytes. It uses aligned words, unsigned decimal display, `x1` for output, and a lab-specific print and stop convention. Both chips use three visible teaching stages per instruction.
+
+The display reads the low byte of each of eight memory locations. R8 uses addresses 224–231. RV32I uses 224, 228, …, 252 to keep its words aligned. The leftmost pixel is bit 7. A display write is an ordinary store, so the same clock and undo rules apply.

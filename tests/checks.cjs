@@ -9,7 +9,7 @@ for (const name of ['r8', 'rv32', 'languages', 'teaching']) {
   const file = path.join(__dirname, '..', 'docs', name + '.js');
   vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
 }
-const { Lab, R8, RV32, Teacher } = vm.runInContext('({ Lab, R8, RV32, Teacher })', context);
+const { Lab, R8, RV32, Teacher, Pixels } = vm.runInContext('({ Lab, R8, RV32, Teacher, Pixels })', context);
 const { r8, rv } = Lab.chips;
 
 const cpu = new R8.CPU(R8.lessons['First sum']);
@@ -42,7 +42,8 @@ function run(c, limit = 500) {
 }
 for (const chip of Object.values(Lab.chips)) {
   for (const lang of Object.keys(Lab.languages)) {
-    const expected = [[8], [5, 4, 3, 2, 1, 0], [chip === rv ? 256 : 0], [42]];
+    const expected = [[8], [5, 4, 3, 2, 1, 0], [chip === rv ? 256 : 0], [42], [24]];
+    assert.equal(expected.length, Lab.examples.length);
     expected.forEach((out, i) => {
       const machine = Lab.create(chip, lang, Lab.example(chip, lang, i));
       machine.clock();
@@ -50,7 +51,23 @@ for (const chip of Object.values(Lab.chips)) {
       assert.equal(machine.ticks, 3);
       assert.deepEqual(run(machine), out, `${chip.name} ${lang} ${Lab.examples[i]}`);
       assert.equal(Teacher.challenge(chip, i)[1], i === 1 ? machine.log.length : machine.a);
+      if (i === 4) {
+        const rows = [102, 255, 255, 255, 255, 126, 60, 24];
+        for (let row = 0; row < rows.length; row++) {
+          assert.equal(machine.mem[224 + row * (chip === rv ? 4 : 1)], rows[row]);
+        }
+      }
     });
+    const diagonal = [128, 64, 32, 16, 8, 4, 2, 1];
+    const picture = Lab.create(chip, lang, Pixels.source(chip, lang, diagonal));
+    picture.step();
+    assert.equal(Pixels.read(chip, picture)[0], 0);
+    picture.step();
+    assert.equal(Pixels.read(chip, picture)[0], 128);
+    picture.undo();
+    assert.equal(Pixels.read(chip, picture)[0], 0);
+    assert.deepEqual(run(picture), [1]);
+    assert.deepEqual([...Pixels.read(chip, picture)], diagonal);
     const animation = Lab.create(chip, lang, Lab.lights(chip, lang, [129, 66, 36]));
     const sequence = [];
     for (let i = 0; i < 6; i++) {
@@ -118,4 +135,4 @@ for (let x = 0; x < 256; x++) {
     adder.undo();
   }
 }
-console.log('Passed: oracle, 24 chip/language/lesson combinations, loops, faults, undo, encoding, 65,536 additions.');
+console.log('Passed: oracle, 30 chip/language/lesson combinations, display memory, loops, faults, undo, encoding, 65,536 additions.');
