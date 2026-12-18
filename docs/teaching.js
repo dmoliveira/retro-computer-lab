@@ -101,6 +101,10 @@ const Teacher = (() => {
         'Look at the weights under the two middle lights. Add those weights together.',
         'The middle bits weigh 16 and 8. Together they make 24, or 00011000. That draws the tip of the heart.',
         'Draw a new pattern in Pixel studio.'],
+      [`What ${review ? 'did' : 'will'} ${chip.name} print for 0 − 1?`, 2 ** chip.width - 1,
+        `The screen prints unsigned numbers. One step below zero wraps to the largest value that fits in ${chip.width} bits.`,
+        `All ${chip.width} bits are 1. That means ${2 ** chip.width - 1} unsigned, or −1 in signed two’s complement. The bits are identical.`,
+        'Compare the same subtraction on both chips, then switch the register view to Signed.'],
     ][lesson];
   }
 

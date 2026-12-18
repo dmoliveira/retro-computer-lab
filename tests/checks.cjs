@@ -42,7 +42,7 @@ function run(c, limit = 500) {
 }
 for (const chip of Object.values(Lab.chips)) {
   for (const lang of Object.keys(Lab.languages)) {
-    const expected = [[8], [5, 4, 3, 2, 1, 0], [chip === rv ? 256 : 0], [42], [24]];
+    const expected = [[8], [5, 4, 3, 2, 1, 0], [chip === rv ? 256 : 0], [42], [24], [chip === rv ? 4294967295 : 255]];
     assert.equal(expected.length, Lab.examples.length);
     expected.forEach((out, i) => {
       const machine = Lab.create(chip, lang, Lab.example(chip, lang, i));
@@ -51,6 +51,19 @@ for (const chip of Object.values(Lab.chips)) {
       assert.equal(machine.ticks, 3);
       assert.deepEqual(run(machine), out, `${chip.name} ${lang} ${Lab.examples[i]}`);
       assert.equal(Teacher.challenge(chip, i)[1], i === 1 ? machine.log.length : machine.a);
+      const { frames, bytes } = Lab.trace(chip, lang, i);
+      assert.equal(frames.at(-1).output, out.join(' '));
+      assert.equal(frames.at(-1).halted, true);
+      assert.equal(frames.at(-1).clocks, machine.ticks);
+      assert.equal(frames[0].output, '');
+      if (i === 0 || i === 2 || i === 5) {
+        assert.equal(bytes, chip === rv ? 28 : 12);
+        assert.equal(frames[4].clocks, 12);
+        assert.equal(frames[4].value, chip === rv ? [3, null, 1, null, null, 0][i] : out[0]);
+        assert.equal(frames[5].value, out[0]);
+        assert.equal(frames[5].output, chip === rv ? '' : String(out[0]));
+        assert.equal(frames.at(-1).clocks, chip === rv ? 21 : 18);
+      }
       if (i === 4) {
         const rows = [102, 255, 255, 255, 255, 126, 60, 24];
         for (let row = 0; row < rows.length; row++) {
@@ -135,4 +148,4 @@ for (let x = 0; x < 256; x++) {
     adder.undo();
   }
 }
-console.log('Passed: oracle, 30 chip/language/lesson combinations, display memory, loops, faults, undo, encoding, 65,536 additions.');
+console.log('Passed: oracle, 36 chip/language/lesson traces, display memory, loops, faults, undo, encoding, 65,536 additions.');
