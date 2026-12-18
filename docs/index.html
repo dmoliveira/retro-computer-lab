@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#231710">
+  <title>Retro Computer Lab · R8</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="r8.js"></script>
+  <script defer src="rv32.js"></script>
+  <script defer src="languages.js"></script>
+  <script defer src="teaching.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="tools.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m9-12 6 6-6 6"/></symbol>
+  <symbol id="guide" viewBox="0 0 24 24"><path d="M12 21c-2-2-6-3-10-2V4c4-1 8 0 10 2 2-2 6-3 10-2v15c-4-1-8 0-10 2V6"/></symbol>
+  <symbol id="processor" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3M9 9h6v6H9z"/></symbol>
+  <symbol id="editIcon" viewBox="0 0 24 24"><path d="m15 5 4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+  <symbol id="undoIcon" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11q7 0 7 7v2"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
+  <symbol id="stepIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5v14l11-7Z"/><path stroke-width="3.5" d="M20 5v14"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M2 17h5V6h10v11h5"/></symbol>
+  <symbol id="clockIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-8 8M10 21H3v-7m0 7 8-8"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9Zm1 4h4"/></symbol>
+  <symbol id="busIcon" viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-6-6 6 6-6 6"/></symbol>
+  <symbol id="inspect" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+</svg>
+<main>
+  <header class="nameplate">
+    <h1><span class="stripe" aria-hidden="true"></span>Retro Computer Lab</h1>
+    <span id="miniStatus" aria-hidden="true"></span>
+    <button id="chipPicker" class="plate-button" aria-label="Change processor" aria-haspopup="dialog">
+      <svg><use href="#processor"/></svg><span id="chipName">R8</span><svg class="caret"><use href="#down"/></svg>
+    </button>
+    <button id="lessonPicker" class="plate-button" aria-haspopup="dialog">
+      <span id="lessonNumber">Lesson 01</span><b id="lessonTitle">First sum</b><svg class="caret"><use href="#down"/></svg>
+    </button>
+    <button id="guideButton" aria-label="Lab guide" aria-haspopup="dialog"><svg><use href="#guide"/></svg><span>Lab guide</span></button>
+  </header>
+
+  <div class="hardware">
+    <section class="monitor" aria-label="Program and output">
+      <div class="bezel">
+        <div class="glass">
+          <div class="terminal">
+            <div class="term-head">
+              <h2>Program</h2>
+              <label class="language select-wrap" title="Switch between assembly, BASIC and Python">
+                <span id="languageName">ASM</span><svg class="caret"><use href="#down"/></svg>
+                <select id="language" aria-label="Programming language"></select>
+              </label>
+              <button id="edit" title="Edit the program"><svg><use href="#editIcon"/></svg><span>Edit</span></button>
+            </div>
+            <div id="listing" aria-label="Program listing"></div>
+            <textarea id="source" hidden aria-label="Program editor" aria-describedby="editorHelp" autocapitalize="off"
+              autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" maxlength="10000"></textarea>
+            <div id="screenMessage" hidden></div>
+            <div class="output">
+              <h2>Output</h2>
+              <div id="outputLine"><span aria-hidden="true">&gt;</span> <span id="out"></span><i id="cursor" aria-hidden="true"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="case-side" aria-label="Display controls">
+        <div class="badge" aria-hidden="true"><strong id="model">R8</strong><i></i></div>
+        <label class="brightness">
+          <span class="dial"><i></i></span>
+          <input type="range" id="brightness" aria-label="Screen brightness" min="65" max="130" value="100">
+          Bright
+        </label>
+        <div class="vents" aria-hidden="true"></div>
+        <i class="power" aria-hidden="true"></i>
+      </aside>
+    </section>
+
+    <section class="pcb" aria-label="Processor and memory">
+      <div class="board-art" aria-hidden="true"></div>
+      <svg class="traces" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true">
+        <path id="ramWire" d="M380 109h31l12-12h27M380 130h41l12-12h17"/>
+        <path id="registerWire" d="M337 170v11l-19 19h-28m-84-30v23l22 22h18"/>
+        <path id="outputWire" d="M79 119H41l-9-9V45"/>
+      </svg>
+      <div class="wires" aria-hidden="true"></div>
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="sockets">
+        <div class="package cpu">
+          <div class="chip-top"><h2 id="cpuTitle">R8 CPU</h2><span class="ticks"><svg><use href="#clockIcon"/></svg><span id="ticks"></span></span></div>
+          <dl id="registers"></dl>
+        </div>
+        <button id="ram" class="package ram" aria-haspopup="dialog" title="Inspect memory">
+          <span class="chip-top"><strong>RAM</strong><svg><use href="#expand"/></svg></span>
+          <span class="memory"><span id="address"></span><svg><use href="#arrow"/></svg><b id="value"></b></span>
+          <span id="ramSize">256 bytes</span>
+        </button>
+      </div>
+      <button id="ledPanel" aria-haspopup="dialog" title="Explore binary and build a light show">
+        <span class="led-title"><span id="bitTitle">Accumulator</span><b id="bits"></b></span>
+        <span class="lights" id="lights"></span>
+      </button>
+      <button id="bus" class="package data" aria-haspopup="dialog" title="Inspect the data transfer">
+        <span class="data-label"><svg><use href="#busIcon"/></svg><span id="busLabel">Data bus</span></span>
+        <span id="flow"></span>
+      </button>
+    </section>
+  </div>
+
+  <nav class="deck" aria-label="Execution controls">
+    <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+    <div class="status"><i></i><span id="status"></span></div>
+    <div class="keys">
+      <button id="reset" title="Reload the current program from byte zero"><svg><use href="#resetIcon"/></svg>Reset</button>
+      <button id="undo" title="Undo one step or clock"><svg><use href="#undoIcon"/></svg>Undo</button>
+      <button id="run" title="Run or pause"><svg><use href="#play"/></svg><span>Run</span></button>
+      <button id="step" title="Finish this instruction"><svg><use href="#stepIcon"/></svg>Step</button>
+      <button id="clock" title="Advance a single clock"><svg><use href="#wave"/></svg>Clock</button>
+    </div>
+    <div class="speed">
+      <span>Speed</span>
+      <label class="select-wrap">
+        <span id="frequency">6 Hz</span><svg class="caret"><use href="#down"/></svg>
+        <select id="speed" aria-label="Speed in clocks per second">
+          <option value="1">1 Hz</option><option value="2">2 Hz</option><option value="6" selected>6 Hz</option>
+          <option value="15">15 Hz</option><option value="30">30 Hz</option>
+        </select>
+      </label>
+    </div>
+  </nav>
+
+  <section class="notebook" aria-label="Lesson">
+    <div class="instruction">
+      <div class="eyebrow">
+        <svg><use href="#next"/></svg><span id="mode"></span><span id="byte"></span>
+        <button id="live" hidden>Back to live</button>
+      </div>
+      <div class="op-head">
+        <button id="instruction" aria-haspopup="dialog" title="Inspect instruction"></button>
+        <h2 id="meaning"></h2>
+      </div>
+      <p id="plain"></p>
+      <p id="warning" hidden></p>
+      <div class="last">
+        <button id="history" title="Execution history" aria-haspopup="dialog"><svg><use href="#historyIcon"/></svg>Last action</button>
+        <span id="effect"></span>
+        <button id="inspectButton" aria-haspopup="dialog"><svg><use href="#inspect"/></svg>Inspect</button>
+      </div>
+    </div>
+    <div class="challenge">
+      <div id="quiz">
+        <div class="eyebrow"><svg><use href="#bulb"/></svg><span id="quizMode">Predict</span><span id="earned" hidden>✓ Solved</span></div>
+        <form id="prediction">
+          <label id="question" for="guess"></label>
+          <div class="guess-row">
+            <input id="guess" placeholder="Your guess" inputmode="numeric" autocomplete="off" maxlength="10">
+            <button class="primary" type="submit">Check</button>
+            <button id="hint" type="button">Hint</button>
+          </div>
+        </form>
+        <p id="answer" role="status"></p>
+        <div class="quiz-links">
+          <button id="explain">Explain</button>
+          <button id="try">Try a change <svg><use href="#arrow"/></svg></button>
+          <button id="nextLesson" hidden>Next lesson</button>
+        </div>
+      </div>
+      <div id="free" hidden>
+        <div class="eyebrow"><svg><use href="#editIcon"/></svg>Free editor</div>
+        <p id="editorHelp"></p>
+        <button class="primary" id="syntax">Language guide</button>
+        <button id="restore">Restore lesson</button>
+      </div>
+    </div>
+  </section>
+  <span role="status" aria-live="polite" id="announcer" class="sr"></span>
+</main>
+
+<dialog id="panel" aria-labelledby="panelTitle">
+  <div class="dialog-head">
+    <h2 id="panelTitle"></h2>
+    <button id="dismiss" autofocus aria-label="Close"><svg><use href="#close"/></svg></button>
+  </div>
+  <div id="panelBody">
+    <section id="chips" hidden>
+      <p>Swap the processor and run the same lesson on a different machine.</p>
+      <div id="chipList"></div>
+    </section>
+    <section id="lessons" hidden>
+      <p id="progress"></p><div id="lessonList"></div>
+      <button class="link" data-guide="binary">Design your own light show →</button>
+    </section>
+    <section id="memory" hidden>
+      <div class="memory-options">
+        <label>Address <input id="watch" type="number" min="0" max="255" required></label>
+        <label><input id="follow" type="checkbox" checked> Follow program</label>
+        <label><input id="hex" type="checkbox"> Hex</label>
+      </div>
+      <p id="memoryInfo"></p>
+      <div id="grid" aria-label="Memory bytes"></div>
+      <p id="memoryKey"></p>
+    </section>
+    <section id="inspector" hidden>
+      <div id="decoded"></div>
+      <button class="link" id="circuit">Trace through eight full adders →</button>
+      <details id="assembly"><summary>Machine instructions</summary><div id="machineList"></div></details>
+    </section>
+    <section id="timeline" hidden>
+      <label><input id="fetches" type="checkbox"> Include fetch and decode clocks</label>
+      <p>Newest first · last 768 clocks</p><ol id="events"></ol>
+    </section>
+    <section id="manual" hidden>
+      <nav aria-label="Lab guide topics" class="tabs">
+        <button data-guide="start">Quick start</button>
+        <button data-guide="commands">Commands</button>
+        <button data-guide="languages">Languages</button>
+        <button data-guide="binary">Binary lab</button>
+      </nav>
+      <div id="start">
+        <h3>Can you make the computer print 8?</h3>
+        <p>The lab opens three steps into First sum. Press <b>Reset</b> to start at byte 0. The arrow on the screen always points to the live instruction.</p>
+        <ol>
+          <li>Predict the answer. A register is like the display of a calculator. RAM is a row of numbered drawers. Is 64 a drawer number or the number inside?</li>
+          <li>Press <b>Step</b> to finish one instruction. Watch the register, memory and lights. Click any line to preview it without moving the CPU.</li>
+          <li><b>Run</b> continues automatically. Press the same key to pause. <b>Clock</b> takes one of three stages. <b>Undo</b> reverses the last Step or Clock.</li>
+          <li>Press <b>Edit</b> on the screen. Try changing the 3 to 8. Predict the lights, then run again. Reset reloads your edits.</li>
+        </ol>
+        <h3>Inside this processor</h3>
+        <p id="modelHelp"></p>
+        <p>Select the RAM chip to follow a drawer, the instruction name to see its bytes, or Last action to open the execution history. The bus shows the transfer at execution. After a partial clock it shows the stage just completed.</p>
+        <h3>Change the rules</h3>
+        <p>Switch chips at the top. Use the language selector inside the screen to see the same example in assembly, BASIC or Python. Programs run locally. A solved prediction earns a check for this chip.</p>
+        <label><input id="motion" type="checkbox"> Animate transfers</label>
+      </div>
+      <div id="commands" hidden></div>
+      <div id="languages" hidden>
+        <h3 id="langTitle"></h3><p id="langHelp"></p>
+        <h3>One calculation, three languages</h3>
+        <p>These are small teaching subsets. The compiler turns each statement into machine instructions. Step advances one machine instruction, even if the source line stays the same. Inspect shows the translation.</p>
+        <div id="samples"></div>
+        <p>BASIC and Python share one unsigned working value (<b>A</b> or <b>a</b>), RAM, decimal literals 0–255, addition and subtraction of a RAM value, and print. Use the forms above. Arithmetic wraps to the chip width, unlike standard Python integers.</p>
+        <p>For loops use <code>WHILE A &lt;&gt; 0</code> or <code>WHILE 1</code> through <code>WEND</code> in BASIC. In Python indent the body under <code>while a != 0:</code> or <code>while True:</code>. Stop an endless loop with Pause. Comments start with <code>'</code> in BASIC or <code>#</code> in Python.</p>
+      </div>
+      <div id="binary" hidden>
+        <h3>Build a byte</h3>
+        <p>Switch bits on and off. Add the weights of the lit bits. Can you make 13?</p>
+        <div id="switches"></div><p id="sumBits"></p>
+        <h3>Program a light show</h3>
+        <p>Add up to eight frames, then load your loop and press Run. Try 2 Hz to slow it down.</p>
+        <div id="frames"></div>
+        <div class="frame-controls">
+          <button id="addFrame">Add frame</button><button id="removeFrame">Undo frame</button>
+          <button class="primary" id="loadLights">Load loop</button>
+        </div>
+        <h3>From switches to gates</h3>
+        <p>Two bits enter a half adder. XOR lights when exactly one bit is on. AND lights when both are on, carrying 1 to the next column.</p>
+        <table><thead><tr><th>X</th><th>Y</th><th>XOR · sum</th><th>AND · carry</th></tr></thead>
+          <tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr></tbody>
+        </table>
+        <h3 id="addTitle">Chain eight full adders</h3>
+        <p>A full adder combines two half adders to include the carry from its right. Read from right to left. Each column passes its carry out to the next one.</p>
+        <div class="add-inputs"><input id="leftAdd" aria-label="First addend" type="number" min="0" max="255" required value="3"> + <input id="rightAdd" aria-label="Second addend" type="number" min="0" max="255" required value="5"></div>
+        <div id="adder"></div><p id="addResult"></p>
+        <p>A register remembers the result. Store it to keep a copy in RAM. The program counter (PC) remembers which byte the processor needs next.</p>
+      </div>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

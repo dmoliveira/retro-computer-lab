@@ -1,0 +1,54 @@
+[
+  {
+    "instruction": "Byte 0  ·  LDI 5  /  Load immediate",
+    "clocks": 3,
+    "A": 5,
+    "pc": 2,
+    "action": "LDI · 5 → A",
+    "output": []
+  },
+  {
+    "instruction": "Byte 2  ·  STA 64  /  Store accumulator",
+    "clocks": 6,
+    "A": 5,
+    "pc": 4,
+    "action": "STA · A → RAM[64]",
+    "output": []
+  },
+  {
+    "instruction": "Byte 4  ·  LDI 3  /  Load immediate",
+    "clocks": 9,
+    "A": 3,
+    "pc": 6,
+    "action": "LDI · 3 → A",
+    "output": []
+  },
+  {
+    "instruction": "Byte 6  ·  ADD 64  /  Add",
+    "clocks": 12,
+    "A": 8,
+    "pc": 8,
+    "action": "ADD · 3 + 5 → 8",
+    "output": []
+  },
+  {
+    "instruction": "Byte 8  ·  OUT  /  Output",
+    "clocks": 15,
+    "A": 8,
+    "pc": 10,
+    "action": "OUT · A → CRT",
+    "output": [
+      8
+    ]
+  },
+  {
+    "instruction": "Byte 10  ·  HLT  /  Halt",
+    "clocks": 18,
+    "A": 8,
+    "pc": 12,
+    "action": "HALTED",
+    "output": [
+      8
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210" height="58" viewBox="0 0 210 58" preserveAspectRatio="none">
+  <defs>
+    <path id="curve" d="M-4 58C7 -10 94 -7 105 54"/>
+    <g id="cord" stroke-linecap="round" fill="none">
+      <use xlink:href="#curve" stroke="#0f0802" stroke-width="12" y="2"/>
+      <use xlink:href="#curve" stroke="currentColor" stroke-width="9"/>
+      <use xlink:href="#curve" stroke="black" stroke-opacity=".4" stroke-width="3" y="2"/>
+      <use xlink:href="#curve" stroke="white" stroke-opacity=".4" stroke-width="1.5" y="-2"/>
+    </g>
+  </defs>
+  <use xlink:href="#cord" x="94" color="#d52d1e"/>
+  <use xlink:href="#cord" x="81" color="#ffb134"/>
+  <use xlink:href="#cord" x="68" color="#ed7319"/>
+  <use xlink:href="#cord" x="55" color="#6b2cba"/>
+  <use xlink:href="#cord" x="42" color="#1078d0"/>
+  <use xlink:href="#cord" x="29" color="#109c6a"/>
+  <use xlink:href="#cord" x="16" color="#ffb617"/>
+  <use xlink:href="#cord" x="3" color="#e52e1b"/>
+</svg>
