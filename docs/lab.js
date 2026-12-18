@@ -161,7 +161,7 @@ function setEditor(editing) {
   if (editing) source.focus();
 }
 
-function reload(checkpoint = false) {
+function reload(steps = 0) {
   stop();
   state.preview = null;
   forgetGuess();
@@ -172,11 +172,15 @@ function reload(checkpoint = false) {
       const d = state.chip.core.decode(state.cpu, i);
       return d.op === 2 && Pixels.rowAt(state.chip, d.address ?? d.arg) >= 0;
     });
-    if (checkpoint) for (let i = 0; i < 3; i++) state.cpu.step();
     state.error = '';
     state.dirty = false;
     state.follow = true;
     state.watch = state.video ? 224 : state.lesson === 3 ? 200 : 64;
+    // Resume a teaching checkpoint by replaying it, preserving Undo and history.
+    for (let i = 0; i < steps && !state.cpu.halt; i++) {
+      state.watch = infoAt(state.cpu.address).watch ?? state.watch;
+      state.cpu.step();
+    }
     setEditor(false);
     buildListing();
   } catch (error) {
@@ -189,7 +193,7 @@ function reload(checkpoint = false) {
   return !state.dirty;
 }
 
-function load(chip, language, lesson, { code, checkpoint = false, picture = null } = {}) {
+function load(chip, language, lesson, { code, steps = 0, picture = null } = {}) {
   stop();
   Object.assign(state, { chip, language, lesson, error: '', dirty: false, preview: null, experiment: '', picture, video: false });
   source.value = picture ? Pixels.source(chip, language, picture) : code ?? original();
@@ -202,7 +206,7 @@ function load(chip, language, lesson, { code, checkpoint = false, picture = null
     forgetGuess();
     setEditor(true);
     render();
-  } else reload(checkpoint);
+  } else reload(steps);
 }
 
 function renderBoard(live, status) {
@@ -286,6 +290,7 @@ function renderLesson(status) {
     text('question', lessonHelp(review)[0]);
   }
   el('earned').hidden = !state.answers.has(key());
+  text('tryLabel', [2, 5].includes(state.lesson) ? 'Compare chips' : 'Try a change');
   el('nextLesson').hidden = !done;
   text('nextLesson', state.lesson === Lab.examples.length - 1 ? 'Switch chip' : 'Next lesson');
   el('restore').hidden = !custom() || !Lab.examples[state.lesson];
@@ -406,7 +411,7 @@ react('explain', () => {
   } else text('answer', lessonHelp()[3]);
 });
 react('try', () => {
-  if (state.lesson === 2) { el('chipPicker').click(); return; }
+  if ([2, 5].includes(state.lesson)) { el('compareChips').click(); return; }
   if (state.video) { el('pixelStudio').click(); return; }
   stop();
   state.preview = null;
@@ -426,6 +431,11 @@ el('prediction').onsubmit = event => {
   event.preventDefault();
   const guess = el('guess').value.trim();
   const [, answer, clue, explanation] = lessonHelp();
+  if (state.lesson === 5 && /^[-−]1$/.test(guess)) {
+    text('answer', 'That is right for signed arithmetic. The screen reads the same bits as an unsigned number. What is the largest value that fits?');
+    state.answerHint = true;
+    return;
+  }
   if (!/^\d+$/.test(guess)) { text('answer', 'Enter a whole number first.'); return; }
   state.answerHint = true;
   if (+guess === answer) {
@@ -447,4 +457,4 @@ for (let i = 7; i >= 0; i--) {
   el('lights').append(light);
 }
 for (let i = 0; i < 64; i++) el('videoGrid').append(node('i'));
-load(Lab.chips.r8, 'asm', 0, { checkpoint: true });
+load(Lab.chips.r8, 'asm', 0, { steps: 3 });

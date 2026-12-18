@@ -4,6 +4,7 @@ const panel = el('panel');
 
 function openPanel(id, title) {
   text('panelTitle', title);
+  el('copyStep').hidden = id !== 'comparison';
   for (const section of el('panelBody').children) section.hidden = section.id !== id;
   if (!panel.open) {
     stop();
@@ -54,7 +55,8 @@ react('lessonPicker', () => {
   list.replaceChildren();
   const labels = ['Add two values using a memory drawer.', 'Repeat instructions until a register reaches zero.',
     'Find out what happens after 255.', 'Save a number and bring it back.',
-    'Paint an 8 × 8 picture by writing numbers to RAM.', 'Start with a blank program.'];
+    'Paint an 8 × 8 picture by writing numbers to RAM.', 'Subtract 1 from 0 and read the same bits two ways.',
+    'Start with a blank program.'];
   const solved = Lab.examples.filter((_, i) => state.answers.has(key(i))).length;
   text('progress', `${state.chip.name} · ${solved} of ${Lab.examples.length} predictions solved this session`);
   [...Lab.examples, 'Free editor'].forEach((name, i) => {

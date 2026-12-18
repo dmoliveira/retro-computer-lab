@@ -1,5 +1,20 @@
 # Retro Computer Lab releases
 
+## v1.2.0 · Compare chips
+
+**[Try Below zero at step 4](https://dmoliveira.github.io/retro-computer-lab/#compare/below-zero/python/4/unsigned)**. R8 has subtracted `1` from `0`. RV32I still needs one more instruction. Press **Step both**, then switch to **Signed**. How can `255` and `4294967295` both mean `-1`?
+
+- **🔬 Compare chips.** Run any of the six guided lessons side by side. Rewind, drag the timeline or jump to a key instruction. Open either processor in the main lab to continue with its history and Undo.
+- **🔢 Below zero.** Read the same bits as unsigned decimal, signed two’s complement and hexadecimal. Watch the printed output stay unsigned.
+- **🧩 Follow the compiler.** See the next BASIC or Python line beside its machine instruction. Find out why one subtraction needs a load and a subtract on RV32I.
+- **🔗 Share a step.** Copy a link to the lesson, language, step and format. Try [Wrap around](https://dmoliveira.github.io/retro-computer-lab/#compare/wrap-around/asm/7/unsigned) and look for the ninth bit.
+
+All 36 chip, language and lesson combinations passed. Desktop and touch flows passed in Chromium and WebKit. [Verification and screenshots](https://github.com/dmoliveira/retro-computer-lab/blob/v1.2.0/QA.md).
+
+**Offline:** download `retro-computer-lab-pages.zip` from the release assets, extract it and open `index.html`. Links copied from the offline edition open the public lab.
+
+**ZIP SHA-256:** `2ba07b72e57251fd9ab8c2a7cc2258132d39823eac5516b62afa7b8cbde3957c`
+
 ## v1.1.0 · Pixel studio
 
 **[Open the lab](https://dmoliveira.github.io/retro-computer-lab/)** and choose **Pixel studio** below the console. Draw an 8 × 8 picture, select **Load drawing** and step through the generated program. Every store paints a row on the CRT. Undo the store and the row disappears.
