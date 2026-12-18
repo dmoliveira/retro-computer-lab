@@ -13,6 +13,7 @@ const state = {
   chip: Lab.chips.r8, language: 'asm', lesson: 0, cpu: null,
   timer: null, editing: false, dirty: false, preview: null, error: '',
   watch: 64, follow: true, answers: new Set(), answerHint: false, experiment: '',
+  picture: null, video: false,
 };
 const source = el('source');
 let markedLines = new Set();
@@ -73,6 +74,23 @@ function buildListing() {
     };
     list.append(row);
   });
+}
+
+function renderVideo() {
+  const { chip, cpu } = state;
+  const last = cpu.last;
+  if (last?.op === 2 && last.snapshot.phase === 2 && Pixels.rowAt(chip, last.address ?? last.arg) >= 0) {
+    state.video = true;
+  }
+  el('display').hidden = !state.video || state.editing;
+  if (el('display').hidden) return;
+  const rows = Pixels.read(chip, cpu);
+  const grid = el('videoGrid');
+  const bits = rows.map(R8.bits).join('');
+  if (bits === grid.dataset.bits) return;
+  grid.dataset.bits = bits;
+  for (let i = 0; i < 64; i++) grid.children[i].classList.toggle('lit', bits[i] === '1');
+  el('display').setAttribute('aria-label', `Pixel studio. Display rows: ${rows.join(', ')}`);
 }
 
 function selectLine() {
@@ -149,11 +167,16 @@ function reload(checkpoint = false) {
   forgetGuess();
   try {
     state.cpu = Lab.create(state.chip, state.language, source.value);
+    state.video = state.cpu.program.bytes.some((_, i) => {
+      if (i % state.chip.size) return false;
+      const d = state.chip.core.decode(state.cpu, i);
+      return d.op === 2 && Pixels.rowAt(state.chip, d.address ?? d.arg) >= 0;
+    });
     if (checkpoint) for (let i = 0; i < 3; i++) state.cpu.step();
     state.error = '';
     state.dirty = false;
     state.follow = true;
-    state.watch = state.lesson === 3 ? 200 : 64;
+    state.watch = state.video ? 224 : state.lesson === 3 ? 200 : 64;
     setEditor(false);
     buildListing();
   } catch (error) {
@@ -166,10 +189,10 @@ function reload(checkpoint = false) {
   return !state.dirty;
 }
 
-function load(chip, language, lesson, code, checkpoint = false) {
+function load(chip, language, lesson, { code, checkpoint = false, picture = null } = {}) {
   stop();
-  Object.assign(state, { chip, language, lesson, error: '', dirty: false, preview: null, experiment: '' });
-  source.value = code ?? original();
+  Object.assign(state, { chip, language, lesson, error: '', dirty: false, preview: null, experiment: '', picture, video: false });
+  source.value = picture ? Pixels.source(chip, language, picture) : code ?? original();
   state.cpu = new chip.core.CPU(chip.emit(0)[0]);
   setupBoard();
   if (source.value === '') {
@@ -267,6 +290,9 @@ function renderLesson(status) {
   text('nextLesson', state.lesson === Lab.examples.length - 1 ? 'Switch chip' : 'Next lesson');
   el('restore').hidden = !custom() || !Lab.examples[state.lesson];
   text('editorHelp', `${Lab.languages[state.language].name} · ${chip.name}. ${free() ? 'Make a program, then step through it. Watch which values change.' : 'Change a number, then press Done to reload from byte zero.'}`);
+  if (state.video && !editing) {
+    text('editorHelp', 'Each store writes one row of pixels. Press Run to draw the picture, or click the display to open Pixel studio.');
+  }
 }
 
 function render() {
@@ -279,6 +305,7 @@ function render() {
   run.disabled = el('step').disabled = el('clock').disabled = halted();
   el('undo').disabled = dirty || !cpu.history.length;
   el('bus').disabled = el('inspectButton').disabled = dirty;
+  renderVideo();
   if (!editing) selectLine();
   renderBoard(infoAt(cpu.address), status);
   renderLesson(status);
@@ -354,6 +381,7 @@ react('edit', () => {
 });
 source.oninput = () => {
   stop();
+  state.picture = null;
   state.dirty = true;
   state.error = '';
   forgetGuess();
@@ -361,7 +389,7 @@ source.oninput = () => {
 };
 el('language').onchange = event => {
   const next = event.target.value;
-  if (mayReplace()) load(state.chip, next, state.lesson);
+  if (state.picture || mayReplace()) load(state.chip, next, state.lesson, { picture: state.picture });
   else event.target.value = state.language;
 };
 react('restore', () => { if (mayReplace()) load(state.chip, state.language, state.lesson); });
@@ -379,6 +407,7 @@ react('explain', () => {
 });
 react('try', () => {
   if (state.lesson === 2) { el('chipPicker').click(); return; }
+  if (state.video) { el('pixelStudio').click(); return; }
   stop();
   state.preview = null;
   state.experiment = lessonHelp()[4];
@@ -417,4 +446,5 @@ for (let i = 7; i >= 0; i--) {
   light.append(node('i'), String(1 << i));
   el('lights').append(light);
 }
-load(Lab.chips.r8, 'asm', 0, undefined, true);
+for (let i = 0; i < 64; i++) el('videoGrid').append(node('i'));
+load(Lab.chips.r8, 'asm', 0, { checkpoint: true });

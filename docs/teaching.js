@@ -73,6 +73,12 @@ const Teacher = (() => {
         case 8: set(`${s} and ${t} ${x !== y ? `differ. Jump to byte ${b}.` : `match. Continue to byte ${at + 4}.`}`, [`${s} ≠ ${t}?`, 'PC'], `PC → ${x !== y ? b : at + 4}`); break;
       }
     }
+    if (op === 2 && Pixels.rowAt(chip, p) !== -1) {
+      const row = Pixels.rowAt(chip, p) + 1;
+      const value = rv ? cpu.x[d.rt] : a;
+      info.title = 'Draw a row';
+      info.text = `Store ${value} in ${ram}. Row ${row} reads its eight bits: ${R8.bits(value & 255)}. Each 1 lights a pixel.`;
+    }
     return info;
   }
 
@@ -91,6 +97,10 @@ const Teacher = (() => {
         `Switch to ${rv ? 'R8' : 'RV32I'} and compare the same sum on a ${rv ? 'smaller' : 'larger'} register.`],
       [`What number ${review ? 'came' : 'comes'} back from RAM?`, 42, 'Clearing a register does not empty drawer 200.',
         'The store saved 42 in RAM. The load brings it back.', `Change the load address from 200 to ${rv ? '204' : '201'}. What comes back?`],
+      ['Which number lights just the two middle pixels?', 24,
+        'Look at the weights under the two middle lights. Add those weights together.',
+        'The middle bits weigh 16 and 8. Together they make 24, or 00011000. That draws the tip of the heart.',
+        'Draw a new pattern in Pixel studio.'],
     ][lesson];
   }
 

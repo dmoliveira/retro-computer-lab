@@ -1,6 +1,36 @@
 /* Compilers share a tiny, labelled IR. Learner input is never host-language code. */
 'use strict';
 
+// The display observes RAM; it never intercepts writes or changes CPU timing.
+const Pixels = (() => {
+  const presets = {
+    Heart: [102, 255, 255, 255, 255, 126, 60, 24],
+    Smile: [60, 66, 165, 129, 165, 153, 66, 60],
+    Rocket: [24, 60, 60, 36, 60, 126, 219, 24],
+  };
+  const address = (chip, row) => 224 + row * (chip.width / 8);
+  const read = (chip, cpu) => Array.from({ length: 8 }, (_, i) => cpu.mem[address(chip, i)]);
+  const rowAt = (chip, at) => {
+    const row = (at - 224) / (chip.width / 8);
+    return Number.isInteger(row) && row >= 0 && row < 8 ? row : -1;
+  };
+
+  function source(chip, lang, rows) {
+    const program = [];
+    rows.forEach((n, row) => {
+      const at = address(chip, row);
+      if (lang === 'basic') program.push(`LET A = ${n}`, `LET RAM(${at}) = A`);
+      else if (lang === 'python') program.push(`a = ${n}`, `ram[${at}] = a`);
+      else program.push(...chip.emit(1, n), ...chip.emit(2, at));
+    });
+    if (lang === 'basic') program.push('PRINT A', 'END');
+    else if (lang === 'python') program.push('print(a)');
+    else program.push(...chip.emit(6), ...chip.emit(0));
+    return program.join('\n');
+  }
+  return { presets, address, rowAt, read, source };
+})();
+
 const Lab = (() => {
   function retro(op, n) {
     return [`${R8.ops[op]}${n === undefined ? '' : ' ' + n}`];
@@ -30,7 +60,7 @@ const Lab = (() => {
     },
   };
 
-  const examples = Object.keys(R8.lessons);
+  const examples = [...Object.keys(R8.lessons), 'Pixel heart'];
   const python = [
     'a = 5\nram[64] = a\na = 3\na = a + ram[64]\nprint(a)',
     'a = 1\nram[64] = a\na = 5\nwhile a != 0:\n    print(a)\n    a = a - ram[64]\nprint(a)',
@@ -128,6 +158,7 @@ const Lab = (() => {
 
   function example(chip, lang, index) {
     if (index === examples.length) return '';
+    if (examples[index] === 'Pixel heart') return Pixels.source(chip, lang, Pixels.presets.Heart);
     if (lang !== 'asm') return languages[lang].examples[index];
     const source = R8.lessons[examples[index]];
     if (chip.id === 'r8') return source;

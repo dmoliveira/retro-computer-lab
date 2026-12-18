@@ -1,4 +1,21 @@
-# Retro Computer Lab v1.0.0 · First sum
+# Retro Computer Lab releases
+
+## v1.1.0 · Pixel studio
+
+**[Open the lab](https://dmoliveira.github.io/retro-computer-lab/)** and choose **Pixel studio** below the console. Draw an 8 × 8 picture, select **Load drawing** and step through the generated program. Every store paints a row on the CRT. Undo the store and the row disappears.
+
+- **👾 Pixel heart** is the fifth guided lesson. It connects the eight lights to eight pixels in a row. Why does the tip of the heart print `24`?
+- **🎨 Draw your own** with touch, mouse or the arrow keys and Space. Start from a heart, a smile, a rocket or the current display. Undo a whole stroke at once.
+- **🔁 Take the picture across chips.** Switch between assembly, BASIC and Python or change processor. The studio regenerates the drawing program for the selected machine, including the RV32I word spacing.
+- **🔗 Find the source.** The footer links to the GitHub repository and the release notes for the version you are running.
+
+All 30 combinations of processor, language and lesson passed. Desktop and touch flows passed in Chromium and WebKit. [Verification and screenshots](https://github.com/dmoliveira/retro-computer-lab/blob/v1.1.0/QA.md).
+
+**Offline:** download `retro-computer-lab-pages.zip` from the release assets, extract it and open `index.html`.
+
+**ZIP SHA-256:** `8196c217480abe18a4c6b284fc6fcc64831287e896a9cde94d87e34e8ba72566`
+
+## v1.0.0 · First sum
 
 **[▶ Open the lab](https://dmoliveira.github.io/retro-computer-lab/)** and press **Step**. The fifth light turns on, but the screen stays blank. Press **Step** again to see why the CPU needs a separate command to print `8`.
 

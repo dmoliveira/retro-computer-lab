@@ -36,10 +36,10 @@ react('chipPicker', () => {
     const item = choice(`${chip.id === 'r8' ? 'Retro' : 'Modern'} · ${chip.width}-bit`, chip.about, current, () => {
       if (current) { panel.close(); return; }
       // A high-level program is portable. Native assembly belongs to its chip.
-      const portable = state.language !== 'asm' && custom();
+      const portable = state.picture || (state.language !== 'asm' && custom());
       if (!portable && !mayReplace()) return;
       panel.close();
-      load(chip, state.language, state.lesson, portable ? source.value : undefined);
+      load(chip, state.language, state.lesson, { picture: state.picture, code: portable ? source.value : undefined });
       announce(`${chip.name}. ${chip.width} bits. Program reloaded.`);
     });
     item.prepend(node('span', chip.name, 'package'));
@@ -53,7 +53,8 @@ react('lessonPicker', () => {
   const list = el('lessonList');
   list.replaceChildren();
   const labels = ['Add two values using a memory drawer.', 'Repeat instructions until a register reaches zero.',
-    'Find out what happens after 255.', 'Save a number and bring it back.', 'Start with a blank program.'];
+    'Find out what happens after 255.', 'Save a number and bring it back.',
+    'Paint an 8 × 8 picture by writing numbers to RAM.', 'Start with a blank program.'];
   const solved = Lab.examples.filter((_, i) => state.answers.has(key(i))).length;
   text('progress', `${state.chip.name} · ${solved} of ${Lab.examples.length} predictions solved this session`);
   [...Lab.examples, 'Free editor'].forEach((name, i) => {
@@ -179,7 +180,7 @@ el('fetches').onchange = renderEvents;
 
 function showGuide(tab) {
   openPanel('manual', 'Lab guide');
-  document.querySelectorAll('.tabs button').forEach(button => {
+  document.querySelectorAll('#manual [data-guide]').forEach(button => {
     const selected = button.dataset.guide === tab;
     button.setAttribute('aria-pressed', String(selected));
     el(button.dataset.guide).hidden = !selected;
@@ -250,7 +251,7 @@ react('loadLights', () => {
   if (!mayReplace()) return;
   panel.close();
   const { chip, language } = state;
-  load(chip, language, Lab.examples.length, Lab.lights(chip, language, studio.frames));
+  load(chip, language, Lab.examples.length, { code: Lab.lights(chip, language, studio.frames) });
   el('run').focus();
 });
 

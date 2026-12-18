@@ -573,3 +573,60 @@ th { background:#e7d8ba; }
 }
 @media (max-height:520px) and (max-width:730px) { .deck { position:relative; top:auto; bottom:auto; } }
 @media (prefers-reduced-motion:reduce) { .animate .pulse { animation:none; } }
+
+/* The signature and tool link sit directly on the desk. */
+main { padding-bottom:0; }
+footer { display:flex; align-items:center; gap:15px; padding:0 6px; color:#ead6b9; font-weight:650; font-size:13px; text-shadow:0 1px 3px #130b05; }
+footer button, footer a { display:flex; align-items:center; min-height:40px; gap:7px; color:inherit; text-decoration:none; }
+footer :is(button,a):hover { color:white; text-decoration:underline; text-underline-offset:4px; }
+#pixelStudio { margin-right:auto; }
+#pixelStudio svg { color:var(--amber); width:19px; height:19px; }
+#version { font:500 12px var(--mono); }
+#github::before { content:""; width:1px; height:13px; margin-right:8px; background:#ffeacd62; }
+
+/* A passive, memory-mapped display inside the CRT. */
+.program-view { display:contents; }
+.program-view:has(#display:not([hidden])) { display:flex; align-items:stretch; min-height:0; flex:1; gap:12px; }
+#display { align-self:center; display:grid; justify-items:center; gap:7px; width:36%; max-width:145px; font:500 12px var(--mono); letter-spacing:.08em; text-transform:uppercase; text-shadow:inherit; }
+#display svg { width:12px; height:12px; }
+#videoGrid { display:grid; width:100%; aspect-ratio:1; padding:4px; background:#0005; border:1px solid var(--muted); border-radius:5px; grid-template-columns:repeat(8,1fr); gap:2px; }
+#videoGrid i { border-radius:1px; background:color-mix(in srgb, var(--screen) 10%, transparent); }
+#videoGrid .lit { background:var(--screen); box-shadow:0 0 6px color-mix(in srgb, var(--phosphor) 60%, transparent); }
+.program-view:has(#display:not([hidden])) #listing { font-size:17px; }
+.program-view:has(#display:not([hidden])) #listing.dense { font-size:14px; }
+
+/* Pixel authoring pad. The decimal readout is aligned with each row. */
+#panel:has(#pixelEditor:not([hidden])) { width:min(524px,96vw); }
+.pixel-workshop { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; color:#a5ff9f; padding:12px; border-radius:12px; background:linear-gradient(#172f29,#0d211c); box-shadow:inset 0 2px 6px #0008; }
+#pixelPad { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,1fr); width:100%; aspect-ratio:1; touch-action:none; user-select:none; -webkit-user-select:none; }
+#pixelPad button { border:2px solid #0f231e; border-radius:5px; background:#305048; }
+#pixelPad button:hover { box-shadow:inset 0 0 0 2px #a4ffbc; }
+#pixelPad button[aria-pressed=true] { background:#8cef99; box-shadow:inset 0 2px 0 #c1ffc9,0 0 8px #39ff6230; }
+#pixelPad button:focus-visible { position:relative; outline:3px solid #ffba56; outline-offset:-1px; }
+#rowValues { display:grid; grid-template-rows:repeat(8,1fr); width:9ch; font:500 15px var(--mono); }
+#rowValues span { display:flex; align-items:center; justify-content:space-between; }
+#rowValues .selected { color:#ffbf6a; text-decoration:underline; text-underline-offset:4px; }
+#pixelMath { padding-top:10px; font:500 15px/1.4 var(--mono); }
+#pixelHelp { font-size:14px; }
+@media (max-width:1100px) {
+  .program-view:has(#display:not([hidden])) .line { grid-template-columns:1.9em 1em 1fr; }
+  .program-view:has(#display:not([hidden])) .dense .line { font-size:13px; }
+}
+@media (max-width:900px) {
+  #display { width:32%; }
+  .program-view:has(#display:not([hidden])) .dense .line { grid-template-columns:1.2em 1fr; }
+  .program-view:has(#display:not([hidden])) .dense .offset { display:none; }
+  .program-view:has(#display:not([hidden])) .dense .src { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .program-view:has(#display:not([hidden])) .dense .line { min-width:0; }
+}
+@media (max-width:730px) {
+  .program-view:has(#display:not([hidden])) #listing { font-size:15px; }
+  #display { max-width:115px; font-size:10px; }
+  .pixel-workshop { gap:6px; padding:7px; }
+  #rowValues { font-size:12px; }
+  #pixelPad button { border-width:1px; border-radius:4px; }
+  #presets { display:flex; gap:6px; }
+  #presets button { padding:8px; font-size:14px; }
+  footer { gap:10px; }
+  footer button,footer a { min-height:46px; }
+}

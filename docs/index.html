@@ -13,6 +13,7 @@
   <script defer src="teaching.js"></script>
   <script defer src="lab.js"></script>
   <script defer src="tools.js"></script>
+  <script defer src="studio.js"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -36,6 +37,7 @@
   <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-6-6 6 6-6 6"/></symbol>
   <symbol id="inspect" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="pixelIcon" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M4 2h4v2H4zm12 0h4v2h-4zM8 4h2v2H8zm6 0h2v2h-2zM6 6h12v2h3v3h2v8h-3v-5h-2v5H6v-5H4v5H1v-8h2V8h3zm1 4v3h3v-3zm7 0v3h3v-3zM6 19v3H2v-3zm12 0h4v3h-4z" fill-rule="evenodd"/></symbol>
 </svg>
 <main>
   <header class="nameplate">
@@ -63,7 +65,13 @@
               </label>
               <button id="edit" title="Edit the program"><svg><use href="#editIcon"/></svg><span>Edit</span></button>
             </div>
-            <div id="listing" aria-label="Program listing"></div>
+            <div class="program-view">
+              <div id="listing" aria-label="Program listing"></div>
+              <button id="display" hidden aria-label="Open Pixel studio" title="Edit your drawing in Pixel studio">
+                <span id="videoGrid" aria-hidden="true"></span>
+                <span>Pixels <svg><use href="#editIcon"/></svg></span>
+              </button>
+            </div>
             <textarea id="source" hidden aria-label="Program editor" aria-describedby="editorHelp" autocapitalize="off"
               autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" maxlength="10000"></textarea>
             <div id="screenMessage" hidden></div>
@@ -183,6 +191,14 @@
       </div>
     </div>
   </section>
+  <footer>
+    <button id="pixelStudio" aria-haspopup="dialog"><svg><use href="#pixelIcon"/></svg> Pixel studio</button>
+    <a id="version" href="https://github.com/dmoliveira/retro-computer-lab/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer" title="Read the v1.1.0 release notes" aria-label="Release notes for version 1.1.0">v1.1.0</a>
+    <a id="github" href="https://github.com/dmoliveira/retro-computer-lab" target="_blank" rel="noopener noreferrer" title="Retro Computer Lab on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path stroke="none" fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.21-.35-1.02.08-2.12 0 0 .67-.22 2.2.82A7.5 7.5 0 0 1 8 3.74c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.74-3.65 3.94.29.25.54.74.54 1.49l-.01 2.32c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      GitHub
+    </a>
+  </footer>
   <span role="status" aria-live="polite" id="announcer" class="sr"></span>
 </main>
 
@@ -192,6 +208,21 @@
     <button id="dismiss" autofocus aria-label="Close"><svg><use href="#close"/></svg></button>
   </div>
   <div id="panelBody">
+    <section id="pixelEditor" hidden>
+      <p>Draw with a tap or drag. Each row becomes a number in RAM. <b>Load drawing</b>, then press <b>Run</b> to watch the program paint it.</p>
+      <div id="presets" class="tabs" aria-label="Starting patterns"></div>
+      <div class="pixel-workshop">
+        <div id="pixelPad" role="group" aria-label="Eight rows of eight pixels. Arrow keys move, Space toggles."></div>
+        <div id="rowValues" aria-label="RAM address and value for each row"></div>
+      </div>
+      <p id="pixelMath" aria-live="polite"></p>
+      <div class="frame-controls">
+        <button id="loadDrawing" class="primary">Load drawing</button>
+        <button id="undoDrawing">Undo</button>
+        <button id="clearDrawing">Clear</button>
+      </div>
+      <p id="pixelHelp"></p>
+    </section>
     <section id="chips" hidden>
       <p>Swap the processor and run the same lesson on a different machine.</p>
       <div id="chipList"></div>
@@ -238,6 +269,8 @@
         <h3>Inside this processor</h3>
         <p id="modelHelp"></p>
         <p>Select the RAM chip to follow a drawer, the instruction name to see its bytes, or Last action to open the execution history. The bus shows the transfer at execution. After a partial clock it shows the stage just completed.</p>
+        <h3>Paint with memory</h3>
+        <p>Choose Pixel heart or open Pixel studio below the console. Each row of the display reads eight bits from RAM, starting at address 224. The left pixel is worth 128, the right one is worth 1. Step through a store and undo it to see a whole row change.</p>
         <h3>Change the rules</h3>
         <p>Switch chips at the top. Use the language selector inside the screen to see the same example in assembly, BASIC or Python. Programs run locally. A solved prediction earns a check for this chip.</p>
         <label><input id="motion" type="checkbox"> Animate transfers</label>
